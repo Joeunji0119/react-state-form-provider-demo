@@ -1,6 +1,10 @@
 import { useRef, useState } from 'react'
 import { FormProvider } from 'react-state-form-provider'
 import { validateMap, INITIAL_SAVED, type Account } from './accountForm'
+import CodeViewer from './CodeViewer'
+// Vite ?raw — 소스 파일 내용을 문자열로 그대로 가져온다 (표시 코드 = 실제 코드)
+import accountFormSrc from './accountForm.ts?raw'
+import appSrc from './App.tsx?raw'
 
 export default function App() {
   // ── 서버 DB 흉내 ────────────────────────────────────────────
@@ -150,6 +154,8 @@ export default function App() {
           )
         }}
       </FormProvider>
+
+      <CodeViewer files={{ 'accountForm.ts': accountFormSrc, 'App.tsx': appSrc }} />
 
       {toast && <div className={`toast ${toast.type}`}>{toast.msg}</div>}
     </div>
