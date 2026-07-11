@@ -83,6 +83,7 @@ button.ghost { background: transparent; color: var(--text); border-color: var(--
 .state .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .state .row b { color: var(--muted); }
 .state .row b.on { color: var(--ok); }
+.state .row b.bad { color: var(--err); }
 .block { margin-top: 14px; }
 .block-title { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
 pre {
