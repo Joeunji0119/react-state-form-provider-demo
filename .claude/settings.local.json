@@ -1,9 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(command -v code)",
-      "Bash(code .)",
-      "Bash(open -a \"Visual Studio Code\" .)"
-    ]
-  }
-}
