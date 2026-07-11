@@ -21,14 +21,8 @@ export default function App() {
   }
 
   return (
-    <div className="page">
-      <header>
-        <h1>react-state-form-provider</h1>
-        <p className="sub">
-          <code>npm i react-state-form-provider</code> · 계정 설정(수정) 폼 데모
-        </p>
-      </header>
-
+    // 문서 페이지 안에 임베드되는 데모. 스타일은 .demo-embed 안으로 스코핑됨.
+    <div className="demo-embed">
       <FormProvider<Account>
         // 서버에 저장된 값이 baseline. 저장 성공 시 이 값이 갱신되고 isDirty가 다시 false로.
         defaultValues={saved}

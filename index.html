@@ -1,12 +1,981 @@
 <!doctype html>
 <html lang="ko">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>react-state-form-provider · 데모</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/main.tsx"></script>
-  </body>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>react-state-form-provider — Docs</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --surface: #ffffff; --ink: #171a22; --muted: #5c6273;
+    --border: #e6e8f0; --accent: #5b63ff; --accent-soft: #ecedff;
+    --code-bg: #0f1320; --code-bar: #171c2c; --code-border: #262c40;
+    --good: #1f9d63; --warn: #c98a1f;
+    --tok-c: #6b7488; --tok-s: #9ad36f; --tok-k: #7c9bff; --tok-t: #56c7b0; --tok-n: #e2ac66; --tok-def: #c8d0e4;
+    --radius: 12px; --sidew: 250px; --read: 70ch;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0b0d13; --surface: #12151d; --ink: #e7e9f1; --muted: #949aad;
+      --border: #222634; --accent: #8b93ff; --accent-soft: #1a1e33;
+      --code-bg: #0a0c14; --code-bar: #10131f; --code-border: #1e2334; }
+  }
+  :root[data-theme="light"] { --bg: #f6f7fb; --surface: #ffffff; --ink: #171a22; --muted: #5c6273;
+    --border: #e6e8f0; --accent: #5b63ff; --accent-soft: #ecedff; --code-bg: #0f1320; --code-bar: #171c2c; --code-border: #262c40; }
+  :root[data-theme="dark"] { --bg: #0b0d13; --surface: #12151d; --ink: #e7e9f1; --muted: #949aad;
+    --border: #222634; --accent: #8b93ff; --accent-soft: #1a1e33; --code-bg: #0a0c14; --code-bar: #10131f; --code-border: #1e2334; }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    font-size: 16.5px; line-height: 1.68; -webkit-font-smoothing: antialiased; }
+  .mono { font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+  .site[data-lang="ko"] .en { display: none; }
+  .site[data-lang="en"] .ko { display: none; }
+
+  code.inl { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .85em;
+    background: var(--accent-soft); color: var(--accent); padding: 2px 6px; border-radius: 6px; }
+  :root[data-theme="dark"] code.inl { color: var(--ink); }
+  @media (prefers-color-scheme: dark) { code.inl { color: var(--ink); } }
+  :root[data-theme="light"] code.inl { color: var(--accent); }
+
+  /* ── shell: sidebar + content ── */
+  .shell { display: block; }
+  .sidebar { display: none; }
+  .content { max-width: 900px; margin: 0 auto; padding: 0 28px 90px; }
+
+  @media (min-width: 1000px) {
+    .shell { display: grid; grid-template-columns: var(--sidew) minmax(0, 1fr); align-items: start; }
+    .sidebar {
+      display: block; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      border-right: 1px solid var(--border); padding: 26px 20px 40px; background: var(--surface);
+    }
+    .content { margin: 0; padding: 0 56px 120px; max-width: 940px; }
+  }
+
+  /* sidebar */
+  .brandbar { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
+  .brandbar .logo { width: 22px; height: 22px; border-radius: 6px; background: var(--accent);
+    display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 800; }
+  .brandbar b { font-size: 13.5px; letter-spacing: -.01em; }
+  .ver { font-size: 11px; color: var(--muted); margin: 0 0 20px 31px; }
+  .navgroup { margin-bottom: 20px; }
+  .navgroup > .gk { font-size: 10.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px 8px; font-weight: 700; }
+  .navgroup a { display: block; font-size: 13.5px; color: var(--muted); padding: 5px 10px; border-radius: 7px; border-left: 2px solid transparent; }
+  .navgroup a:hover { color: var(--ink); background: var(--accent-soft); text-decoration: none; }
+  .navgroup a.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+
+  .langtoggle { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin: 0 0 22px 0; }
+  .langtoggle button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .05em; padding: 5px 13px; cursor: pointer; }
+  .langtoggle button.active { background: var(--accent); color: #fff; }
+
+  /* hero */
+  .hero { padding: 52px 0 34px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+  .eyebrow { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin: 0 0 16px; }
+  h1 { font-size: clamp(1.9rem, 4vw, 2.5rem); line-height: 1.08; letter-spacing: -.02em; margin: 0; font-weight: 720; text-wrap: balance; }
+  h1 .mono { font-size: .82em; font-weight: 650; }
+  .tagline { font-size: 1.12rem; color: var(--muted); margin: 18px 0 0; max-width: 52ch; text-wrap: pretty; }
+  .meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 24px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-weight: 500; }
+  .chip:hover { border-color: var(--accent); text-decoration: none; }
+  .chip.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
+
+  /* sections */
+  section.doc { padding: 34px 0; border-bottom: 1px solid var(--border); scroll-margin-top: 20px; }
+  section.doc:last-child { border-bottom: none; }
+  h2 { font-size: 1.5rem; letter-spacing: -.015em; margin: 0 0 4px; font-weight: 700; text-wrap: balance; }
+  h2 .hn { color: var(--accent); font-size: .62em; font-weight: 700; margin-right: 10px; vertical-align: middle; }
+  h3 { font-size: 1.08rem; margin: 30px 0 6px; letter-spacing: -.01em; font-weight: 650; }
+  p { margin: 12px 0; max-width: var(--read); }
+  .lead { color: var(--muted); font-size: 1.06rem; max-width: var(--read); margin: 6px 0 4px; }
+  ul, ol { max-width: var(--read); padding-left: 22px; margin: 12px 0; }
+  li { margin: 6px 0; }
+  em { color: var(--ink); font-style: italic; }
+  strong { font-weight: 650; }
+
+  .note { max-width: var(--read); margin: 18px 0; padding: 13px 17px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; font-size: .95rem; }
+  .note.warn { border-left-color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+  :root[data-theme="dark"] .note { background: color-mix(in srgb, var(--accent) 13%, transparent); }
+  :root[data-theme="light"] .note { background: var(--accent-soft); }
+  .note .tag { display: inline-block; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--accent); margin-right: 8px; }
+  .note.warn .tag { color: var(--warn); }
+
+  /* code */
+  figure.code { margin: 18px 0; max-width: 880px; }
+  .code-frame { border: 1px solid var(--code-border); border-radius: var(--radius); overflow: hidden; background: var(--code-bg); box-shadow: 0 1px 2px rgba(10,12,20,.28), 0 8px 30px -18px rgba(10,12,20,.5); }
+  .code-bar { display: flex; align-items: center; gap: 8px; padding: 9px 13px; background: var(--code-bar); border-bottom: 1px solid var(--code-border); }
+  .code-bar .fname { font-size: 12px; color: #aeb7cf; }
+  .code-bar .lang { margin-left: auto; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #6c7690; }
+  .code-bar .lights { display: flex; gap: 5px; margin-right: 3px; }
+  .code-bar .lights i { width: 9px; height: 9px; border-radius: 50%; background: #2b3247; display: block; }
+  pre { margin: 0; padding: 16px 18px; overflow-x: auto; font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.7; color: var(--tok-def); tab-size: 2; }
+  pre .c { color: var(--tok-c); font-style: italic; }
+  pre .s { color: var(--tok-s); }
+  pre .k { color: var(--tok-k); }
+  pre .t { color: var(--tok-t); }
+  pre .n { color: var(--tok-n); }
+
+  /* API list */
+  .api { max-width: 880px; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin: 16px 0; }
+  .api-row { display: grid; grid-template-columns: minmax(0, 320px) 1fr; gap: 18px; padding: 14px 18px; border-top: 1px solid var(--border); background: var(--surface); }
+  .api-row:first-child { border-top: none; }
+  .api-sig { font-size: 12.8px; line-height: 1.55; word-break: break-word; }
+  .api-sig b { color: var(--ink); font-weight: 700; }
+  .api-sig .ty { color: var(--muted); }
+  .api-desc { font-size: .92rem; color: var(--ink); }
+  .api-desc .df { display: inline-block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+  @media (max-width: 620px) { .api-row { grid-template-columns: 1fr; gap: 6px; } }
+
+  /* pill */
+  .pill { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); vertical-align: middle; }
+  :root[data-theme="dark"] .pill { color: var(--ink); }
+
+  /* steps (ordered pipeline) */
+  ol.pipe { counter-reset: pp; list-style: none; padding-left: 0; max-width: var(--read); }
+  ol.pipe > li { counter-increment: pp; position: relative; padding: 8px 0 8px 40px; border-top: 1px solid var(--border); }
+  ol.pipe > li:first-child { border-top: none; }
+  ol.pipe > li::before { content: counter(pp); position: absolute; left: 0; top: 8px; width: 24px; height: 24px; border-radius: 7px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 800; display: grid; place-items: center; font-family: ui-monospace, monospace; }
+
+  /* two-state cards + timeline */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 880px; margin: 18px 0; }
+  @media (max-width: 620px) { .two { grid-template-columns: 1fr; } }
+  .defcard { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 15px 17px; }
+  .defcard .h { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 700; color: var(--accent); font-size: 14px; }
+  :root[data-theme="dark"] .defcard .h { color: var(--ink); }
+  @media (prefers-color-scheme: dark) { .defcard .h { color: var(--ink); } }
+  :root[data-theme="light"] .defcard .h { color: var(--accent); }
+  .defcard .when { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .09em; margin: 4px 0 0; }
+  .defcard p { margin: 9px 0 0; font-size: .9rem; max-width: none; }
+
+  .tracewrap { max-width: 880px; overflow-x: auto; margin: 18px 0; border: 1px solid var(--border); border-radius: 12px; }
+  table.trace { border-collapse: collapse; width: 100%; font-size: 13px; }
+  table.trace th, table.trace td { text-align: left; padding: 9px 14px; border-top: 1px solid var(--border); white-space: nowrap; }
+  table.trace thead th { border-top: none; font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; }
+  table.trace td.in { font-family: ui-monospace, "SF Mono", Menlo, monospace; color: var(--ink); }
+  table.trace tr.blur td { background: var(--accent-soft); }
+  :root[data-theme="dark"] table.trace tr.blur td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  table.trace .rd { color: #e0574e; font-weight: 700; }
+  table.trace .gn { color: var(--good); font-weight: 700; }
+  table.trace .mut { color: var(--muted); }
+
+  .thesis { max-width: var(--read); margin: 6px 0 20px; font-size: clamp(1.2rem, 2.6vw, 1.5rem); line-height: 1.4; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; }
+  .thesis em { color: var(--accent); font-style: normal; }
+  :root[data-theme="dark"] .thesis em { color: var(--accent); }
+
+  footer { padding: 40px 0 30px; color: var(--muted); font-size: .88rem; max-width: var(--read); }
+  footer .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<div class="site" data-lang="ko">
+<div class="shell">
+
+  <aside class="sidebar">
+    <div class="brandbar"><span class="logo">◈</span><b class="mono">react-state-form-provider</b></div>
+    <p class="ver">v0.1.0 · MIT · <span class="ko">문서</span><span class="en">Docs</span></p>
+    <div class="langtoggle" role="group" aria-label="Language">
+      <button type="button" data-setlang="ko" class="active">KO</button>
+      <button type="button" data-setlang="en">EN</button>
+    </div>
+    <nav>
+      <div class="navgroup">
+        <p class="gk"><span class="ko">시작</span><span class="en">Start</span></p>
+        <a href="#overview"><span class="ko">개요</span><span class="en">Overview</span></a>
+        <a href="#install"><span class="ko">설치</span><span class="en">Install</span></a>
+        <a href="#model"><span class="ko">멘탈 모델</span><span class="en">Mental model</span></a>
+        <a href="#demo"><span class="ko">라이브 데모</span><span class="en">Live demo</span></a>
+      </div>
+      <div class="navgroup">
+        <p class="gk"><span class="ko">사용 패턴</span><span class="en">Patterns</span></p>
+        <a href="#formprovider">FormProvider</a>
+        <a href="#useform">useForm</a>
+        <a href="#context">useFormContext</a>
+      </div>
+      <div class="navgroup">
+        <p class="gk"><span class="ko">검증</span><span class="en">Validation</span></p>
+        <a href="#validatemap">validateMap</a>
+        <a href="#tools">validator · regex</a>
+        <a href="#priority"><span class="ko">우선순위 · async</span><span class="en">Priority · async</span></a>
+        <a href="#crossfield"><span class="ko">교차 필드</span><span class="en">Cross-field</span></a>
+        <a href="#race"><span class="ko">async · isValidating · 디바운스</span><span class="en">Async · isValidating · debounce</span></a>
+      </div>
+      <div class="navgroup">
+        <p class="gk"><span class="ko">제출</span><span class="en">Submit</span></p>
+        <a href="#pipeline"><span class="ko">handleSubmit 파이프라인</span><span class="en">handleSubmit pipeline</span></a>
+        <a href="#servererror"><span class="ko">서버 에러</span><span class="en">Server errors</span></a>
+        <a href="#payload"><span class="ko">payload 옵션</span><span class="en">Payload options</span></a>
+      </div>
+      <div class="navgroup">
+        <p class="gk"><span class="ko">상태</span><span class="en">State</span></p>
+        <a href="#baseline"><span class="ko">baseline · dirty</span><span class="en">Baseline · dirty</span></a>
+        <a href="#async-init"><span class="ko">비동기 초기값</span><span class="en">Async defaults</span></a>
+        <a href="#inputs"><span class="ko">입력 타입</span><span class="en">Input types</span></a>
+        <a href="#programmatic">setValue · setValues</a>
+      </div>
+      <div class="navgroup">
+        <p class="gk"><span class="ko">레퍼런스</span><span class="en">Reference</span></p>
+        <a href="#api-useform">useForm(options)</a>
+        <a href="#api-formapi">FormApi</a>
+        <a href="#api-provider">FormProvider props</a>
+        <a href="#api-types"><span class="ko">타입</span><span class="en">Types</span></a>
+        <a href="#gotchas"><span class="ko">함정</span><span class="en">Gotchas</span></a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="content">
+    <header class="hero">
+      <p class="eyebrow">State-based React forms</p>
+      <h1><span class="mono">react-state-form-provider</span></h1>
+      <p class="tagline"><span class="ko">ref 없이, <code class="inl">register()</code> 없이, 스키마 라이브러리 결합 없이.</span><span class="en">No refs, no <code class="inl">register()</code>, no schema-library coupling.</span></p>
+      <div class="meta">
+        <a class="chip primary" href="#demo"><span class="dot"></span><span class="ko">라이브 데모</span><span class="en">Live demo</span></a>
+        <a class="chip" href="https://github.com/Joeunji0119/react-state-form-provider" target="_blank" rel="noopener"><span class="ko">GitHub 소스</span><span class="en">GitHub source</span></a>
+        <a class="chip" href="https://www.npmjs.com/package/react-state-form-provider" target="_blank" rel="noopener">npm</a>
+      </div>
+    </header>
+
+    <main>
+
+    <section class="doc" id="overview">
+      <h2><span class="hn mono">§</span><span class="ko">개요</span><span class="en">Overview</span></h2>
+      <p class="thesis"><span class="ko">솔직히, <em>간단한 폼에 폼 라이브러리는 필요 없습니다.</em></span><span class="en">Honestly — <em>for a simple form, don't reach for a form library at all.</em></span></p>
+      <p class="lead"><span class="ko">저도 폼 라이브러리를 만들었지만, 이건 "이걸 쓰세요"가 아니라 <strong>"나는 폼을 이렇게 만든다"는 기록</strong>에 가깝습니다.</span><span class="en">It's a strange thing to say while shipping one — but this isn't "use this instead." It's closer to <strong>a record of how I build forms.</strong></span></p>
+      <p><span class="ko">리액트의 강점은 <strong>UI와 데이터의 일치성</strong>입니다. <code class="inl">ref</code>로 DOM에서 값을 직접 읽는 라이브러리는 그 강점을 버립니다. 그리고 간단한 폼은 굳이 라이브러리를 쓸 필요가 없습니다 — 입력 몇 개는 state로 직접 다루는 편이 오히려 단순합니다. ref 기반 라이브러리(react-hook-form의 기본 방식)라면 더욱 그렇습니다.</span><span class="en">React's strength is that the <strong>UI is a function of your data (state)</strong> — screen and value always agree. A library that reads values out of the DOM via <code class="inl">ref</code>s gives that up. And a simple form doesn't really need a library at all — handling a few inputs as state directly is simpler, all the more so than reaching for a ref-based one (react-hook-form's default mode).</span></p>
+      <p><span class="ko">리렌더가 걱정이라면 — <strong>필드 몇 개짜리 폼은 입력할 때마다 다시 그려도 문제없습니다. 터지지 않습니다.</strong> 리렌더 최적화가 필요한 것은 필드가 수십·수백 개인 큰 폼이며, 그것은 그때 고민하면 됩니다.</span><span class="en">Worried about re-renders? <strong>A form with a handful of fields can repaint on every keystroke and not care. It won't break.</strong> Re-render optimization earns its keep on large forms with dozens or hundreds of fields — weigh your tools then.</span></p>
+      <p><span class="ko">그래서 이 라이브러리가 말하려는 것은 "이걸 쓰라"가 아닙니다. <strong>간단한 것은 라이브러리 없이 직접 만들고, ref 대신 state를 쓰라는 것</strong>입니다. 이 문서는 그 방법을 코드로 정리한 것입니다.</span><span class="en">So the real message here isn't "adopt this library" — it's: <strong>build simple things yourself, without a library, and use state, not refs.</strong> This doc is just that approach, written down as code.</span></p>
+      <p class="ko"><span class="mono" style="font-size:.85em;color:var(--muted)">정리하면 세 가지입니다:</span> ① <strong>ref 없음</strong> — 값은 전부 state. ② <strong><code class="inl">register()</code> 없음</strong> — 입력은 <code class="inl">name</code> + <code class="inl">value</code> + <code class="inl">onChange</code>로 직접 연결. ③ <strong>스키마 결합 없음</strong> — 검증은 그냥 함수이므로, zod를 쓰고 싶으면 검증기 안에서 직접 호출합니다.</p>
+      <p class="en"><span class="mono" style="font-size:.85em;color:var(--muted)">The approach, in three:</span> ① <strong>No refs</strong> — everything is state. ② <strong>No <code class="inl">register()</code></strong> — you wire <code class="inl">name</code> + <code class="inl">value</code> + <code class="inl">onChange</code> yourself. ③ <strong>No schema coupling</strong> — validation is just functions; want zod/yup, call it inside a validator.</p>
+      <div class="note"><span class="tag">scope</span><span class="ko">다만 이 라이브러리도 리렌더가 공짜는 아닙니다. 폼 전체를 <strong>하나의 state</strong>로 들고 있어 입력할 때마다 폼 전체가 다시 그려집니다. 간단한 폼에서는 문제없지만, 필드가 매우 많은 폼이라면 그 비용을 고려해야 합니다. (그런 폼은 애초에 이 문서의 대상이 아닙니다.)</span><span class="en">One honest caveat: re-renders aren't free here either — the whole form lives in <strong>one piece of state</strong>, so every keystroke re-renders it. Harmless for simple forms, but weigh the cost for very large or heavy ones. (Those aren't what this doc is about anyway.)</span></div>
+      <div class="note"><span class="tag">peer</span><span class="ko"><code class="inl">react</code>·<code class="inl">react-dom</code> <b>&gt;=18</b> 이 peer dependency. 현재 버전 <b>0.1.0</b>.</span><span class="en"><code class="inl">react</code>·<code class="inl">react-dom</code> <b>&gt;=18</b> are peer dependencies. Current version <b>0.1.0</b>.</span></div>
+    </section>
+
+    <section class="doc" id="install">
+      <h2><span class="hn mono">§</span><span class="ko">설치</span><span class="en">Install</span></h2>
+      <figure class="code"><div class="code-frame">
+        <div class="code-bar"><span class="lights"><i></i><i></i><i></i></span><span class="fname mono">terminal</span><span class="lang">bash</span></div>
+        <pre data-src="s-install"></pre>
+      </div></figure>
+      <p><span class="ko">전체 export: </span><span class="en">Everything exported: </span>
+      <code class="inl">FormProvider</code>, <code class="inl">useForm</code>, <code class="inl">useFormContext</code>, <code class="inl">FormContext</code>, <code class="inl">validator</code>, <code class="inl">regex</code>, <code class="inl">formErrorTempl</code> <span class="ko">와 타입들.</span><span class="en">plus types.</span></p>
+    </section>
+
+    <section class="doc" id="model">
+      <h2><span class="hn mono">§</span><span class="ko">멘탈 모델</span><span class="en">Mental model</span></h2>
+      <h3><span class="ko"><code class="inl">name</code>이 배선의 열쇠</span><span class="en"><code class="inl">name</code> is the wiring key</span></h3>
+      <p><span class="ko">입력의 <code class="inl">name</code> 하나가 <code class="inl">value.email</code> · <code class="inl">validateMap.email</code> · <code class="inl">error.email</code> · <code class="inl">touched.email</code>을 모두 잇습니다. <code class="inl">onChange</code>는 <code class="inl">e.target.name</code>을 읽어 어느 필드가 바뀌었는지 압니다. 그래서 <code class="inl">name</code>은 반드시 폼 타입 <code class="inl">T</code>의 키와 일치해야 합니다.</span><span class="en">A single <code class="inl">name</code> links <code class="inl">value.email</code> · <code class="inl">validateMap.email</code> · <code class="inl">error.email</code> · <code class="inl">touched.email</code>. <code class="inl">onChange</code> reads <code class="inl">e.target.name</code> to know which field changed — so <code class="inl">name</code> must match a key of your form type <code class="inl">T</code>.</span></p>
+      <h3><span class="ko">일찍 검증하고, 늦게 불평한다</span><span class="en">Validate early, complain late</span></h3>
+      <p><span class="ko">검증은 <code class="inl">onChange</code>마다 돕니다(입력 즉시 <code class="inl">error</code> 갱신). 하지만 표시는 <code class="inl">touched</code>로 게이팅해서, 필드를 벗어나기(<code class="inl">onBlur</code>) 전엔 조용합니다. 제출 시 모든 필드가 강제로 touched 처리돼 남은 에러가 한꺼번에 드러납니다.</span><span class="en">Validation runs on every <code class="inl">onChange</code> (so <code class="inl">error</code> updates immediately), but display is gated on <code class="inl">touched</code> — quiet until the field is left (<code class="inl">onBlur</code>). On submit every field is forced touched, surfacing all remaining errors at once.</span></p>
+      <figure class="code"><div class="code-frame">
+        <div class="code-bar"><span class="lights"><i></i><i></i><i></i></span><span class="fname mono">gate</span><span class="lang">tsx</span></div>
+        <pre data-src="s-gate"></pre>
+      </div></figure>
+
+      <p><span class="ko">그런데 <em>왜</em> 그렇게 동작할까요? 이건 라이브러리가 <strong><code class="inl">error</code>와 <code class="inl">touched</code>를 별개의 상태로 쪼갠</strong> 것 하나 때문입니다. 둘은 서로 다른 이벤트에 묶여 있어요:</span><span class="en">But <em>why</em> does it behave that way? It comes down to one thing: the library <strong>splits <code class="inl">error</code> and <code class="inl">touched</code> into separate states</strong>, each driven by a different event:</span></p>
+      <div class="two">
+        <div class="defcard">
+          <div class="h">error</div>
+          <div class="when"><span class="ko">틀렸는지</span><span class="en">is it invalid</span></div>
+          <p><span class="ko"><strong><code class="inl">onChange</code>마다</strong> 갱신 — 키 하나 칠 때마다 검증이 돌아 언제나 최신. <em>일찍 검증</em>이 여기서 나옵니다.</span><span class="en">Updated on <strong>every <code class="inl">onChange</code></strong> — validation runs each keystroke, so it's always current. This is the <em>validate early</em> half.</span></p>
+        </div>
+        <div class="defcard">
+          <div class="h">touched</div>
+          <div class="when"><span class="ko">보여줘도 되는지</span><span class="en">ok to show yet</span></div>
+          <p><span class="ko"><strong><code class="inl">onBlur</code>에서</strong> true, 제출 시 전 필드 true. 표시를 여기에 게이팅해서 아직 안 건드린 칸엔 조용합니다. <em>늦게 불평</em>이 여기서 나와요.</span><span class="en">true on <strong><code class="inl">onBlur</code></strong>, all-true on submit. Gating the display on it keeps untouched fields quiet. This is the <em>complain late</em> half.</span></p>
+        </div>
+      </div>
+
+      <p><span class="ko">이메일 칸에 타이핑하는 흐름을 그대로 따라가면:</span><span class="en">Follow the flow of typing into an email field:</span></p>
+      <div class="tracewrap">
+        <table class="trace">
+          <thead><tr>
+            <th><span class="ko">입력 값</span><span class="en">value</span></th>
+            <th><span class="ko">이벤트</span><span class="en">event</span></th>
+            <th>error</th>
+            <th>touched</th>
+            <th><span class="ko">화면</span><span class="en">on screen</span></th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td class="in">"a@"</td>
+              <td><span class="ko">타이핑</span><span class="en">typing</span></td>
+              <td><span class="rd">●</span> <span class="ko">틀림</span><span class="en">invalid</span></td>
+              <td class="mut">false</td>
+              <td class="mut">— <span class="ko">조용함</span><span class="en">quiet</span></td>
+            </tr>
+            <tr>
+              <td class="in">"a@b"</td>
+              <td><span class="ko">타이핑</span><span class="en">typing</span></td>
+              <td><span class="rd">●</span> <span class="ko">틀림</span><span class="en">invalid</span></td>
+              <td class="mut">false</td>
+              <td class="mut">— <span class="ko">조용함</span><span class="en">quiet</span></td>
+            </tr>
+            <tr class="blur">
+              <td class="in">(blur)</td>
+              <td><span class="ko">칸을 벗어남</span><span class="en">field loses focus</span></td>
+              <td><span class="rd">●</span> <span class="ko">틀림</span><span class="en">invalid</span></td>
+              <td class="gn">true</td>
+              <td><span class="rd">✓</span> <span class="ko">에러 메시지 등장</span><span class="en">message appears</span></td>
+            </tr>
+            <tr>
+              <td class="in">"a@b.com"</td>
+              <td><span class="ko">타이핑</span><span class="en">typing</span></td>
+              <td><span class="gn">○</span> <span class="ko">통과</span><span class="en">valid</span></td>
+              <td class="gn">true</td>
+              <td class="mut">— <span class="ko">메시지 사라짐 (live)</span><span class="en">message clears (live)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><span class="ko"><code class="inl">error</code>는 첫 글자부터 이미 "틀림"으로 계산돼 있지만, <code class="inl">touched</code>가 <code class="inl">false</code>인 동안 게이트가 닫혀 있어 화면은 조용합니다. blur하는 순간 게이트가 열려 <em>지연 없이</em> 메시지가 뜨고, 고치면 <code class="inl">onChange</code>가 계속 검증하므로 <em>실시간으로</em> 사라집니다.</span><span class="en"><code class="inl">error</code> is already "invalid" from the first character, but while <code class="inl">touched</code> is <code class="inl">false</code> the gate is shut and the screen stays quiet. The moment you blur, the gate opens and the message appears <em>with no lag</em>; fixing it clears the message <em>live</em>, because <code class="inl">onChange</code> keeps validating.</span></p>
+      <p><span class="ko">이 분리가 없다면 — <strong>blur에서만 검증</strong>했다면 — 벗어나야 비로소 틀린 줄 알고(반응 느림), 고치는 중에도 실시간 갱신이 안 돼 뻑뻑했을 겁니다. 그래서 "매번 검증하되, 표시는 touched로 미룬다"가 핵심이에요.</span><span class="en">Without that split — if you <strong>validated only on blur</strong> — you'd learn of the error only after leaving (laggy), and it wouldn't update live as you fix it. That's why the point is "validate on every change, but defer the display to touched."</span></p>
+      <div class="note"><span class="tag">convention</span><span class="ko">이건 <strong>규칙일 뿐 강제가 아닙니다.</strong> <code class="inl">value</code>·<code class="inl">error</code>·<code class="inl">touched</code>는 직접 배선하는 원시값이라, 게이트를 바꾸면 UX가 바뀝니다 — <code class="inl">touched</code>를 빼면 <em>즉시 표시</em>, 자체 <code class="inl">submitted</code> 플래그로 게이팅하면 <em>제출 후에만 표시</em>.</span><span class="en">This is a <strong>convention, not a lock.</strong> <code class="inl">value</code>·<code class="inl">error</code>·<code class="inl">touched</code> are primitives you wire yourself, so changing the gate changes the UX — drop <code class="inl">touched</code> for <em>show immediately</em>, or gate on your own <code class="inl">submitted</code> flag for <em>show only after submit</em>.</span></div>
+
+      <div class="note"><span class="tag">baseline</span><span class="ko">훅은 내부에 <strong>baseline</strong>(초기 상태)을 들고 있어요. <code class="inl">isDirty</code>/<code class="inl">dirtyFields</code>는 "현재 값 vs baseline", <code class="inl">onReset</code>은 baseline으로 복원. 자세히는 <a href="#baseline">baseline 섹션</a>.</span><span class="en">The hook keeps a <strong>baseline</strong> internally. <code class="inl">isDirty</code>/<code class="inl">dirtyFields</code> are "current vs baseline"; <code class="inl">onReset</code> restores to it. See <a href="#baseline">the baseline section</a>.</span></div>
+    </section>
+
+    <section class="doc" id="demo">
+      <h2><span class="hn mono">▶</span><span class="ko">라이브 데모</span><span class="en">Live demo</span></h2>
+      <p class="lead"><span class="ko">아래는 실제로 동작하는 폼입니다. 서버에 저장된 값을 seed로 둔 "계정 설정" 편집 폼이며, 이 문서에서 설명하는 동작을 그대로 만져볼 수 있습니다.</span><span class="en">A real, working form below — an account-settings editor seeded with a saved server record. Try everything this doc describes.</span></p>
+      <ul>
+        <li><span class="ko"><code class="inl">taken@example.com</code> 입력 → 중복 검사(async) · <code class="inl">server@error.com</code>으로 저장 → 서버 에러 주입</span><span class="en"><code class="inl">taken@example.com</code> → async duplicate check · save <code class="inl">server@error.com</code> → injected server error</span></li>
+        <li><span class="ko">필드를 수정하면 <code class="inl">isDirty</code>·<code class="inl">dirtyFields</code>가 바뀌고, 저장에 성공하면 baseline이 이동해 다시 <code class="inl">false</code>가 됩니다.</span><span class="en">Edit a field and <code class="inl">isDirty</code>/<code class="inl">dirtyFields</code> change; a successful save re-baselines back to <code class="inl">false</code>.</span></li>
+      </ul>
+      <div id="live-demo"></div>
+    </section>
+
+    <section class="doc" id="formprovider">
+      <h2><span class="hn mono">1</span>FormProvider <span class="pill">render-prop</span></h2>
+      <p class="lead"><span class="ko">가장 흔한 패턴. 옵션을 넘기면 내부에서 <code class="inl">useForm</code>을 부르고 <code class="inl">&lt;form onSubmit={handleSubmit} noValidate&gt;</code>로 감싸줍니다.</span><span class="en">The common pattern. It calls <code class="inl">useForm</code> internally and wraps children in <code class="inl">&lt;form onSubmit={handleSubmit} noValidate&gt;</code>.</span></p>
+      <figure class="code"><div class="code-frame">
+        <div class="code-bar"><span class="lights"><i></i><i></i><i></i></span><span class="fname mono">LoginForm.tsx</span><span class="lang">tsx</span></div>
+        <pre data-src="s-provider"></pre>
+      </div></figure>
+      <div class="note"><span class="tag">submit</span><span class="ko"><strong>제출은 <code class="inl">onSubmit</code> prop에 씁니다</strong> — 위 예시가 그대로 정답. <code class="inl">handleSubmit</code>은 FormProvider가 내부에서 <code class="inl">&lt;form onSubmit&gt;</code>에 걸어 <em>당신의 <code class="inl">onSubmit</code>을 대신 호출</em>하는 배관이라 만질 일이 없어요. 그래서 render-prop 인자(<code class="inl">FormRenderProps&lt;T&gt;</code>)에도 일부러 안 들어있습니다. 필요한 건 <code class="inl">type="submit"</code> 버튼 하나 (자기 <code class="inl">&lt;form&gt;</code>을 또 만들면 중첩 form이 됩니다). 프로그램적으로 제출을 <em>직접 호출</em>해야 할 때만 <a href="#useform">useForm</a>/<a href="#context">useFormContext</a>의 <code class="inl">handleSubmit</code>을 씁니다.</span><span class="en"><strong>Submit logic goes in the <code class="inl">onSubmit</code> prop</strong> — the example above is exactly right. <code class="inl">handleSubmit</code> is internal plumbing: FormProvider wires it to <code class="inl">&lt;form onSubmit&gt;</code> to <em>call your <code class="inl">onSubmit</code> for you</em>, so you never touch it — that's why it's intentionally absent from the render-prop arg (<code class="inl">FormRenderProps&lt;T&gt;</code>). All you add is a <code class="inl">type="submit"</code> button (making your own <code class="inl">&lt;form&gt;</code> would nest forms). Reach for <code class="inl">handleSubmit</code> on <a href="#useform">useForm</a>/<a href="#context">useFormContext</a> only when you need to <em>trigger</em> submit programmatically.</span></div>
+      <p><span class="ko"><code class="inl">children</code>은 render-prop 함수 <em>또는</em> 평범한 <code class="inl">ReactNode</code> 둘 다 됩니다. ReactNode면 내부 자식은 <a href="#context">useFormContext</a>로 값을 읽습니다.</span><span class="en"><code class="inl">children</code> may be a render-prop function <em>or</em> a plain <code class="inl">ReactNode</code>. If a ReactNode, inner children read values via <a href="#context">useFormContext</a>.</span></p>
+    </section>
+
+    <section class="doc" id="useform">
+      <h2><span class="hn mono">2</span>useForm <span class="pill">hook</span></h2>
+      <p class="lead"><span class="ko"><code class="inl">FormProvider</code>는 <code class="inl">useForm</code>을 감싼 얇은 래퍼일 뿐입니다. 모든 상태·검증·<code class="inl">handleSubmit</code> 로직은 이 훅에 있어요. Context 없이 마크업을 직접 소유하고 싶을 때 씁니다. <strong>FormProvider와 취향으로 고르는 것이지 기능 차이가 아닙니다.</strong></span><span class="en"><code class="inl">FormProvider</code> is a thin wrapper over <code class="inl">useForm</code>. All state, validation, and <code class="inl">handleSubmit</code> live in the hook. Reach for it when you'd rather own every tag without a Context Provider. <strong>It's a matter of taste vs FormProvider, not features.</strong></span></p>
+      <h3><span class="ko">내 <code class="inl">&lt;form&gt;</code> 태그로</span><span class="en">With your own <code class="inl">&lt;form&gt;</code></span></h3>
+      <figure class="code"><div class="code-frame">
+        <div class="code-bar"><span class="lights"><i></i><i></i><i></i></span><span class="fname mono">LoginPage.tsx</span><span class="lang">tsx</span></div>
+        <pre data-src="s-useform"></pre>
+      </div></figure>
+      <h3><span class="ko"><code class="inl">&lt;form&gt;</code> 없이</span><span class="en">Without any <code class="inl">&lt;form&gt;</code></span></h3>
+      <p><span class="ko"><code class="inl">handleSubmit</code>의 이벤트는 선택이며 <code class="inl">e?.preventDefault()</code>에만 쓰입니다. 버튼 <code class="inl">onClick</code>에 직접 걸거나 이벤트 없이 <code class="inl">handleSubmit()</code>로 호출해도 됩니다.</span><span class="en">The event on <code class="inl">handleSubmit</code> is optional and only used for <code class="inl">e?.preventDefault()</code>. Wire it to a button's <code class="inl">onClick</code>, or call <code class="inl">handleSubmit()</code> with no event.</span></p>
+      <figure class="code"><div class="code-frame">
+        <div class="code-bar"><span class="lights"><i></i><i></i><i></i></span><span class="fname mono">SearchPanel.tsx</span><span class="lang">tsx</span></div>
+        <pre data-src="s-noform"></pre>
+      </div></figure>
+    </section>
+
+    <section class="doc" id="context">
+      <h2><span class="hn mono">3</span>useFormContext <span class="pill">not recommended</span></h2>
+      <p class="lead"><span class="ko">깊은 자식에서 폼 값을 읽는 용도. 하지만 <strong>권장하지 않습니다</strong> — 값은 props로 내려주는 편이 테스트·재사용·타입 추론에 낫습니다.</span><span class="en">For reading form values in deep children — but <strong>not recommended</strong>. Passing values down as props is better for testing, reuse, and type inference.</span></p>
+      <p><span class="ko">그래도 써야 한다면: <code class="inl">FormProvider</code> 밖에서 부르면 throw 합니다. 반환값은 <code class="inl">FormApi&lt;T&gt;</code>라 render-prop과 달리 <strong><code class="inl">handleSubmit</code>도 포함</strong>합니다 (Context에는 전체 api가 실립니다).</span><span class="en">If you must: it throws when called outside <code class="inl">FormProvider</code>. It returns <code class="inl">FormApi&lt;T&gt;</code> — so unlike the render-prop it <strong>does include <code class="inl">handleSubmit</code></strong> (the Context carries the full api).</span></p>
+      <figure class="code"><div class="code-frame">
+        <div class="code-bar"><span class="lights"><i></i><i></i><i></i></span><span class="fname mono">DeepChild.tsx</span><span class="lang">tsx</span></div>
+        <pre data-src="s-context"></pre>
+      </div></figure>
+    </section>
+
+    <section class="doc" id="validatemap">
+      <h2><span class="hn mono">§</span>validateMap</h2>
+      <p class="lead"><span class="ko">폼당 하나. 정규식·메시지·검증기를 각각 컬렉션으로 모아두고 <code class="inl">name</code> 키로 조립합니다. 한 필드의 검증이 한 줄로 다 보입니다.</span><span class="en">One per form. Collect patterns, messages, and validators separately, then assemble by <code class="inl">name</code>. Every check on a field reads in one line.</span></p>
+      <figure class="code"><div class="code-frame">
+        <div class="code-bar"><span class="lights"><i></i><i></i><i></i></span><span class="fname mono">signupForm.ts</span><span class="lang">ts</span></div>
+        <pre data-src="s-validatemap"></pre>
+      </div></figure>
+      <p><span class="ko"><code class="inl">TValidatorMap&lt;T&gt;</code>는 <code class="inl">{ [K in keyof T]?: Validator&lt;T[K], T&gt;[] }</code> — 각 필드에 검증기 <em>배열</em>. 검증기 타입은 <code class="inl">(value, allValues) =&gt; TValidationResult | null | Promise&lt;…&gt;</code>. 통과는 <code class="inl">null</code> 또는 <code class="inl">{hasError:false}</code>, 실패는 <code class="inl">{hasError:true, message}</code>.</span><span class="en"><code class="inl">TValidatorMap&lt;T&gt;</code> is <code class="inl">{ [K in keyof T]?: Validator&lt;T[K], T&gt;[] }</code> — an <em>array</em> of validators per field. A validator is <code class="inl">(value, allValues) =&gt; TValidationResult | null | Promise&lt;…&gt;</code>. Pass = <code class="inl">null</code> or <code class="inl">{hasError:false}</code>; fail = <code class="inl">{hasError:true, message}</code>.</span></p>
+    </section>
+
+    <section class="doc" id="tools">
+      <h2><span class="hn mono">§</span>validator · regex · formErrorTempl</h2>
+      <p class="lead"><span class="ko">검증기는 결국 <strong>그냥 함수</strong>입니다 — <code class="inl">(value, allValues) =&gt; 결과</code>. 라이브러리는 그 함수를 <em>부르기만</em> 하므로 안에서 뭘 하든 자유예요: 정규식 검사, <code class="inl">fetch</code>, 여러 검사 순차 체인, 심지어 <a href="#race">디바운스</a>까지. 아래 셋은 그 함수를 편하게 쓰는 <em>도구</em>일 뿐, 검증 <em>정책</em>(어떤 정규식을 쓸지 등)은 갖지 않습니다.</span><span class="en">A validator is ultimately <strong>just a function</strong> — <code class="inl">(value, allValues) =&gt; result</code>. The library only <em>calls</em> it, so you can do anything inside: a regex test, a <code class="inl">fetch</code>, a sequential chain of checks, even <a href="#race">debounce</a>. The three below are just <em>conveniences</em> for writing that function; the library holds no <em>policy</em> (which regex to use, etc.).</span></p>
+      <div class="api">
+        <div class="api-row"><div class="api-sig mono"><b>validator</b>(<span class="ty">predicate, message</span>)</div><div class="api-desc"><span class="ko">predicate를 검증기로 래핑. sync·async 모두 지원. <code class="inl">true</code>→통과, <code class="inl">false</code>→<code class="inl">message</code> 에러. 항상 Promise를 반환합니다.</span><span class="en">Wraps a predicate into a validator (sync or async). <code class="inl">true</code>→pass, <code class="inl">false</code>→error with <code class="inl">message</code>. Always returns a Promise.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>regex</b>(<span class="ty">pattern, message</span>)</div><div class="api-desc"><span class="ko"><code class="inl">validator(v =&gt; pattern.test(v), message)</code>의 한 줄 단축형. 어떤 패턴을 쓸지는 사용자 몫.</span><span class="en">One-line shorthand for <code class="inl">validator(v =&gt; pattern.test(v), message)</code>. Which pattern to use is up to you.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>formErrorTempl</b>(<span class="ty">hasError, message</span>)</div><div class="api-desc"><span class="ko"><code class="inl">{hasError, message}</code> 빌더. 메시지가 값에 따라 <em>동적</em>일 때 직접 씁니다.</span><span class="en">A <code class="inl">{hasError, message}</code> builder. Use it directly when the message is <em>dynamic</em> (depends on the value).</span></div></div>
+      </div>
+      <figure class="code"><div class="code-frame">
+        <div class="code-bar"><span class="lights"><i></i><i></i><i></i></span><span class="fname mono">dynamic-message.ts</span><span class="lang">ts</span></div>
+        <pre data-src="s-templ"></pre>
+      </div></figure>
+      <p><span class="ko">zod를 원하면? 어댑터는 없지만 검증기 안에서 직접 부르면 됩니다 — <code class="inl">safeParse</code> 결과를 <code class="inl">formErrorTempl</code>로 변환. 라이브러리는 zod를 모릅니다.</span><span class="en">Want zod? No adapter, but call it inside a validator — map <code class="inl">safeParse</code> to <code class="inl">formErrorTempl</code>. The library doesn't know about zod.</span></p>
+    </section>
+
+    <section class="doc" id="priority">
+      <h2><span class="hn mono">§</span><span class="ko">우선순위 & sync/async</span><span class="en">Priority & sync/async</span></h2>
+      <p><span class="ko">한 필드의 검증기 배열은 <strong>순서대로, 순차적으로</strong> 실행되고 <strong>첫 에러에서 멈춥니다</strong>. 그 순서가 곧 우선순위예요 — "필수 먼저, 그다음 길이"는 <code class="inl">if</code>를 쌓지 말고 배열에 순서대로 나열합니다. 비싼 async 검증(서버 확인)은 <strong>배열 맨 뒤</strong>에 두세요. 앞의 싼 sync 검사가 먼저 실패하면 네트워크 호출을 통째로 건너뜁니다.</span><span class="en">A field's validators run <strong>in order, sequentially</strong>, and <strong>short-circuit on the first error</strong>. That order is the priority — for "required first, then length," don't stack <code class="inl">if</code>s; just list them in order. Put expensive async checks (server calls) <strong>last</strong>: a cheaper sync check failing first skips the network call entirely.</span></p>
+      <div class="note"><span class="tag">submit</span><span class="ko">제출 시엔 <em>필드 간에는 병렬</em>(<code class="inl">Promise.all</code>)로 검증하고, <em>한 필드 안에서는 순차</em>로 돕니다. <code class="inl">handleSubmit</code>은 모든 async 검증이 끝나길 기다린 뒤 결과를 판정합니다.</span><span class="en">On submit, fields validate <em>in parallel</em> (<code class="inl">Promise.all</code>) while each field's validators run <em>sequentially</em>. <code class="inl">handleSubmit</code> awaits all async validators before deciding.</span></div>
+    </section>
+
+    <section class="doc" id="crossfield">
+      <h2><span class="hn mono">§</span><span class="ko">교차 필드 검증</span><span class="en">Cross-field validation</span></h2>
+      <p><span class="ko">검증기 두 번째 인자 <code class="inl">allValues</code>로 다른 필드를 참조할 수 있습니다(예: 비밀번호 확인). <strong>주의:</strong> <code class="inl">onChange</code>는 <em>방금 입력한 그 필드만</em> 재검증합니다. 그래서 <code class="inl">password</code>를 고쳐도 <code class="inl">passwordConfirm</code>은 live로 다시 검사되지 않아요(제출 시엔 전체 검증이라 잡힙니다). live 재검증이 필요하면 의존 필드를 <code class="inl">setValue</code>로 다시 밀어 주세요.</span><span class="en">A validator's second arg <code class="inl">allValues</code> lets you reference other fields (e.g. confirm password). <strong>Note:</strong> <code class="inl">onChange</code> only re-validates <em>the field you just edited</em>. So editing <code class="inl">password</code> does not re-check <code class="inl">passwordConfirm</code> live (submit validates everything, so it's caught there). For live re-validation, push the dependent field again with <code class="inl">setValue</code>.</span></p>
+      <figure class="code"><div class="code-frame">
+        <div class="code-bar"><span class="lights"><i></i><i></i><i></i></span><span class="fname mono">cross-field.tsx</span><span class="lang">tsx</span></div>
+        <pre data-src="s-cross"></pre>
+      </div></figure>
+    </section>
+
+    <section class="doc" id="race">
+      <h2><span class="hn mono">§</span><span class="ko">async 검증 — 최신 요청이 이긴다</span><span class="en">Async — the latest request wins</span></h2>
+      <p class="lead"><span class="ko">한마디로: async 검증기를 넣어도 <strong>가장 마지막에 시작된 요청의 응답만</strong> 반영됩니다. "늦게 <em>도착한</em> 응답"이 아니라 "최신 <em>요청</em>의 응답"이에요.</span><span class="en">In one line: with any async validator, only the <strong>response of the latest-fired request</strong> is applied — not "the last response to <em>arrive</em>," but the "latest <em>request</em>'s response."</span></p>
+      <p><span class="ko">그래서 느린 옛 요청이 뒤늦게 도착해도 엉뚱한 에러로 덮어쓰지 않아요. 덕분에 <code class="inl">AbortController</code>나 순서 보정 같은 걸 <strong>직접 짤 필요가 없습니다</strong> — 어떤 async 검사든 그냥 넣으면 순서가 안전. (이 안전은 <a href="#race">디바운스</a>와 무관하게 <em>항상</em> 켜져 있어요. 디바운스는 호출 수를 줄이는 별개 얘기.) <em>내부적으론 필드마다 번호를 매겨, 최신 번호가 아닌 결과를 무시하는 방식입니다. <code class="inl">onReset</code>/<code class="inl">defaultValues</code> 변경 시 진행 중이던 검증도 전부 무효 처리.</em></span><span class="en">So a slow old request landing late won't clobber with a wrong error — meaning you <strong>never write</strong> <code class="inl">AbortController</code> or ordering code yourself. Any async check is safe to just drop in. (This safety is <em>always</em> on, independent of <a href="#race">debounce</a>, which is a separate concern about call count.) <em>Internally each field is numbered; results that aren't the latest number are ignored, and <code class="inl">onReset</code>/<code class="inl">defaultValues</code> changes void in-flight validations too.</em></span></p>
+      <p><span class="ko"><code class="inl">isValidating[name]</code>으로 특정 필드가 검증 중인지 알 수 있습니다 — "확인 중…" 스피너용.</span><span class="en">Use <code class="inl">isValidating[name]</code> to know if a field is validating — for a "checking…" spinner.</span></p>
+      <figure class="code"><div class="code-frame">
+        <div class="code-bar"><span class="lights"><i></i><i></i><i></i></span><span class="fname mono">async-validator.ts</span><span class="lang">ts</span></div>
+        <pre data-src="s-async"></pre>
+      </div></figure>
+
+      <h3><span class="ko">불필요한 호출 줄이기 — 디바운스 <span style="color:var(--muted);font-weight:400">(선택)</span></span><span class="en">Trimming wasted calls — debounce <span style="color:var(--muted);font-weight:400">(optional)</span></span></h3>
+      <p><span class="ko">이건 <strong>라이브러리 기능이 아니라</strong>, "검증기는 그냥 함수"라서 가능한 한 예시일 뿐이에요 — <code class="inl">debounceAsync</code>는 export되지 않는, <strong>당신이 직접 짜는 유틸</strong>입니다(훅 아님, 그냥 함수). 결과는 이미 경쟁 보호로 안전하니 디바운스는 순전히 <strong>낭비 fetch를 줄이는 선택적 최적화</strong>고, 간단한 폼이면 안 써도 됩니다. 값 넣는 경로가 <code class="inl">onChange</code>/<code class="inl">setValue</code>(둘 다 검증)뿐이라 늦출 지점은 <strong>검증기 함수 안</strong>뿐이에요. 타이머를 들고 있으니 <strong>모듈 스코프</strong>(또는 <code class="inl">useMemo</code>/<code class="inl">useRef</code>)에 <em>한 번만</em> 만드세요 — 렌더마다 새로 만들면 타이머 기억을 잃어 디바운스가 작동하지 않습니다.</span><span class="en">This is <strong>not a library feature</strong> — just one example of "a validator is a plain function." <code class="inl">debounceAsync</code> is <strong>a util you write yourself</strong> (not exported, and it's a plain function, not a hook). Results are already safe via race protection, so debounce is purely an <strong>optional optimization to cut wasted fetches</strong> — skip it for simple forms. Since values only enter via <code class="inl">onChange</code>/<code class="inl">setValue</code> (both validate), the only place to defer is <strong>inside the validator</strong>. It holds a timer, so create it <em>once</em> at <strong>module scope</strong> (or <code class="inl">useMemo</code>/<code class="inl">useRef</code>) — rebuilt each render, it forgets its timer and never debounces.</span></p>
+      <figure class="code"><div class="code-frame">
+        <div class="code-bar"><span class="lights"><i></i><i></i><i></i></span><span class="fname mono">debounce.ts — <span class="ko">내가 짜는 유틸</span><span class="en">your own util</span></span><span class="lang">ts</span></div>
+        <pre data-src="s-debounce"></pre>
+      </div></figure>
+    </section>
+
+    <section class="doc" id="pipeline">
+      <h2><span class="hn mono">§</span><span class="ko">handleSubmit 파이프라인</span><span class="en">The handleSubmit pipeline</span></h2>
+      <p class="lead"><span class="ko">소스 기준, <code class="inl">handleSubmit(e?)</code>는 정확히 이 순서로 돕니다:</span><span class="en">Straight from the source, <code class="inl">handleSubmit(e?)</code> runs in exactly this order:</span></p>
+      <ol class="pipe">
+        <li><span class="ko"><code class="inl">e?.preventDefault()</code> — 이벤트가 있으면.</span><span class="en"><code class="inl">e?.preventDefault()</code> — if an event was passed.</span></li>
+        <li><span class="ko"><code class="inl">submitOnlyWhenDirty</code>가 켜져 있고 dirty가 아니면 <strong>여기서 종료</strong>(검증도 안 함).</span><span class="en">If <code class="inl">submitOnlyWhenDirty</code> is on and not dirty, <strong>return here</strong> (no validation).</span></li>
+        <li><span class="ko">모든 필드 검증(<code class="inl">Promise.all</code>, async 끝까지 대기) → <code class="inl">error</code> 갱신.</span><span class="en">Validate all fields (<code class="inl">Promise.all</code>, awaiting async) → set <code class="inl">error</code>.</span></li>
+        <li><span class="ko"><strong>모든 필드를 touched</strong>로 표시 → 남은 에러가 다 보임.</span><span class="en"><strong>Mark every field touched</strong> → all remaining errors show.</span></li>
+        <li><span class="ko">에러가 하나라도 있으면 <strong>종료</strong>(<code class="inl">onSubmit</code> 호출 안 함).</span><span class="en">If any error, <strong>return</strong> (<code class="inl">onSubmit</code> is not called).</span></li>
+        <li><span class="ko">payload 구성: <code class="inl">excludeKey</code> 제외 + (<code class="inl">onlyDirtyFields</code>면) 바뀐 필드만.</span><span class="en">Build payload: drop <code class="inl">excludeKey</code> + (if <code class="inl">onlyDirtyFields</code>) only changed fields.</span></li>
+        <li><span class="ko"><code class="inl">await onSubmit(payload, setErrors, onReset)</code>.</span><span class="en"><code class="inl">await onSubmit(payload, setErrors, onReset)</code>.</span></li>
+        <li><span class="ko">throw 없이 끝나면 <strong>현재 값 전체를 새 baseline으로</strong>(<code class="inl">isDirty</code>→false).</span><span class="en">If it resolved without throwing, <strong>the full current values become the new baseline</strong> (<code class="inl">isDirty</code>→false).</span></li>
+      </ol>
+      <div class="note warn"><span class="tag">gotcha</span><span class="ko"><code class="inl">onSubmit</code>이 throw하면 <code class="inl">handleSubmit</code>이 <code class="inl">try/catch</code>로 삼키고 <code class="inl">console.error</code>만 합니다 — 절대 reject하지 않고 <strong>재-baseline도 안 합니다</strong>. 제출 실패 UI가 필요하면 <code class="inl">onSubmit</code> <em>안에서</em> 직접 <code class="inl">try/catch</code> 하세요. 그리고 baseline에 담기는 건 필터된 payload가 아니라 <strong>제외 키 포함 전체 값</strong>입니다.</span><span class="en">A thrown <code class="inl">onSubmit</code> is swallowed (<code class="inl">console.error</code> only) — it never rejects and <strong>does not re-baseline</strong>. For a submit-failure UI, <code class="inl">try/catch</code> <em>inside</em> <code class="inl">onSubmit</code>. Also, the baseline captures the <strong>full values (including excluded keys)</strong>, not the filtered payload.</span></div>
+    </section>
+
+    <section class="doc" id="servererror">
+      <h2><span class="hn mono">§</span><span class="ko">서버 에러 — setErrors</span><span class="en">Server errors — setErrors</span></h2>
+      <p class="lead"><span class="ko"><code class="inl">onSubmit</code>은 인자를 셋 받습니다 — <code class="inl">(data, setErrors, onReset)</code>. 서버 검증 에러를 특정 필드에 꽂거나 성공 후 리셋할 때.</span><span class="en"><code class="inl">onSubmit</code> takes three args — <code class="inl">(data, setErrors, onReset)</code>. Pin server errors on a field, or reset after success.</span></p>
+      <figure class="code"><div class="code-frame">
+        <div class="code-bar"><span class="lights"><i></i><i></i><i></i></span><span class="fname mono">onSubmit.tsx</span><span class="lang">tsx</span></div>
+        <pre data-src="s-server"></pre>
+      </div></figure>
+      <p><span class="ko"><code class="inl">setErrors({name, error, message})</code>는 한 필드에 에러를 씁니다. 제출 시 이미 전 필드가 touched라 메시지가 바로 보입니다.</span><span class="en"><code class="inl">setErrors({name, error, message})</code> writes an error onto one field. Since submit already forced every field touched, it shows immediately.</span></p>
+    </section>
+
+    <section class="doc" id="payload">
+      <h2><span class="hn mono">§</span><span class="ko">payload 옵션</span><span class="en">Payload options</span></h2>
+      <div class="api">
+        <div class="api-row"><div class="api-sig mono"><b>excludeKey</b>: <span class="ty">K[]</span></div><div class="api-desc"><span class="ko">해당 키를 <code class="inl">onSubmit</code> payload에서 제외(검증은 그대로 돎). 타입에서도 <code class="inl">Omit&lt;T,K&gt;</code>로 빠져 <code class="inl">data.passwordConfirm</code>은 컴파일 에러. 확인 필드에 딱.</span><span class="en">Drops those keys from the <code class="inl">onSubmit</code> payload (still validated). Also <code class="inl">Omit&lt;T,K&gt;</code>-ed from the type, so <code class="inl">data.passwordConfirm</code> is a compile error. Perfect for confirm fields.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>onlyDirtyFields</b>: <span class="ty">boolean</span> <span class="df">= false</span></div><div class="api-desc"><span class="ko">켜면 <strong>바뀐 필드만</strong> payload에 담깁니다(자동 PATCH). <code class="inl">data</code> 타입이 <code class="inl">Partial&lt;…&gt;</code>로 좁혀지므로 제네릭을 명시하지 말고 추론에 맡기세요.</span><span class="en">On → only <strong>changed fields</strong> in the payload (automatic PATCH). <code class="inl">data</code> is narrowed to <code class="inl">Partial&lt;…&gt;</code>, so let it infer — don't pass explicit generics.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>submitOnlyWhenDirty</b>: <span class="ty">boolean</span> <span class="df">= false</span></div><div class="api-desc"><span class="ko">켜면 변경이 없을 때 <code class="inl">handleSubmit</code>이 검증도 없이 즉시 종료 — <code class="inl">onSubmit</code> 미호출.</span><span class="en">On → when nothing changed, <code class="inl">handleSubmit</code> returns immediately without validating; <code class="inl">onSubmit</code> never runs.</span></div></div>
+      </div>
+      <figure class="code"><div class="code-frame">
+        <div class="code-bar"><span class="lights"><i></i><i></i><i></i></span><span class="fname mono">exclude-and-patch.ts</span><span class="lang">ts</span></div>
+        <pre data-src="s-payload"></pre>
+      </div></figure>
+    </section>
+
+    <section class="doc" id="baseline">
+      <h2><span class="hn mono">§</span><span class="ko">baseline — dirty · reset</span><span class="en">The baseline — dirty · reset</span></h2>
+      <p><span class="ko">훅은 <strong>baseline</strong>(초기 상태로 취급하는 값)을 내부에 둡니다. baseline이 움직이는 순간은 셋입니다:</span><span class="en">The hook holds a <strong>baseline</strong> — the values it treats as "initial." It moves at three moments:</span></p>
+      <div class="api">
+        <div class="api-row"><div class="api-sig mono"><b><span class="ko">마운트</span><span class="en">Mount</span></b></div><div class="api-desc"><span class="ko">baseline = <code class="inl">defaultValues</code>의 deep clone.</span><span class="en">baseline = a deep clone of <code class="inl">defaultValues</code>.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b><span class="ko">제출 성공</span><span class="en">Successful submit</span></b></div><div class="api-desc"><span class="ko"><code class="inl">onSubmit</code>이 throw 없이 끝나면 제출값이 새 baseline → <code class="inl">isDirty</code>가 <code class="inl">false</code>로.</span><span class="en">After <code class="inl">onSubmit</code> resolves without throwing, the submitted values become the new baseline → <code class="inl">isDirty</code> flips <code class="inl">false</code>.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b><span class="ko"><code class="inl">defaultValues</code> 내용 변경</span><span class="en"><code class="inl">defaultValues</code> content change</span></b></div><div class="api-desc"><span class="ko">폼이 새 값으로 재초기화(value·baseline·error·touched 리셋). deep-equal 비교라 인라인 리터럴은 안전.</span><span class="en">The form re-initializes to the new values (value, baseline, error, touched reset). Compared deep-equal, so inline literals are safe.</span></div></div>
+      </div>
+      <p><span class="ko"><code class="inl">isDirty</code>는 저장 버튼 토글에 딱이에요 — 콜백이 아니라 읽는 값. 제출 성공 후 다시 <code class="inl">false</code>가 되므로 <code class="inl">disabled={!isDirty}</code> Save 버튼은 저장 뒤 자동으로 비활성됩니다.</span><span class="en"><code class="inl">isDirty</code> is ideal for a Save button — a value you read, not a callback. It returns to <code class="inl">false</code> after a successful submit, so a <code class="inl">disabled={!isDirty}</code> Save button re-disables itself after saving.</span></p>
+      <div class="note"><span class="tag">onReset</span><span class="ko"><code class="inl">onReset()</code>은 <em>현재</em> baseline으로 복원합니다 — 최초 <code class="inl">defaultValues</code>가 아니라, 제출 후라면 제출된 값으로요.</span><span class="en"><code class="inl">onReset()</code> restores to the <em>current</em> baseline — not the original <code class="inl">defaultValues</code>, but the submitted values if a submit happened.</span></div>
+    </section>
+
+    <section class="doc" id="async-init">
+      <h2><span class="hn mono">§</span><span class="ko">비동기 초기값</span><span class="en">Async initial data</span></h2>
+      <p><span class="ko"><code class="inl">defaultValues</code> 내용이 바뀌면 폼이 재초기화되므로, 데이터 로딩 전에 렌더하고 응답이 오면 폼이 스스로 채워지게 둘 수 있습니다. 데이터 도착 전엔 빈 값, 도착 후 그 값으로 재초기화되고 <code class="inl">isDirty</code>는 사용자가 편집하기 전까진 <code class="inl">false</code>.</span><span class="en">Because the form re-initializes when <code class="inl">defaultValues</code> changes, you can render before data loads and let the form populate itself when it arrives. Empty first, re-initialized to the data on arrival, and <code class="inl">isDirty</code> stays <code class="inl">false</code> until the user edits.</span></p>
+      <figure class="code"><div class="code-frame">
+        <div class="code-bar"><span class="lights"><i></i><i></i><i></i></span><span class="fname mono">ProfileForm.tsx</span><span class="lang">tsx</span></div>
+        <pre data-src="s-asyncinit"></pre>
+      </div></figure>
+      <div class="note warn"><span class="tag">gotcha</span><span class="ko">내용이 바뀌면 <strong>진행 중이던 편집이 교체</strong>됩니다. 데이터 갱신 중 편집을 보존하려면 들어오는 데이터를 별도 state에 두고 <code class="inl">setValues</code>로 적용하세요. 또 <code class="inl">defaultValues</code>는 <strong><code class="inl">structuredClone</code></strong> 되므로 구조화 복제 가능한 값이어야 합니다(함수·클래스 인스턴스 불가).</span><span class="en">A content change <strong>replaces in-progress edits</strong>. To keep edits across a refresh, hold incoming data in your own state and apply it with <code class="inl">setValues</code>. Also, <code class="inl">defaultValues</code> is <strong><code class="inl">structuredClone</code></strong>d, so it must be structured-cloneable (no functions or class instances).</span></div>
+    </section>
+
+    <section class="doc" id="inputs">
+      <h2><span class="hn mono">§</span><span class="ko">입력 타입</span><span class="en">Input types</span></h2>
+      <p><span class="ko">폼 레벨 <code class="inl">onChange</code>는 <code class="inl">type="checkbox"</code>일 때만 <code class="inl">e.target.checked</code>를 읽고, 나머지는 전부 <code class="inl">e.target.value</code>를 읽습니다.</span><span class="en">The form-level <code class="inl">onChange</code> reads <code class="inl">e.target.checked</code> only for <code class="inl">type="checkbox"</code>; everything else reads <code class="inl">e.target.value</code>.</span></p>
+      <ul>
+        <li><strong>checkbox</strong> — <span class="ko"><code class="inl">value</code>가 아니라 <code class="inl">checked</code>로 배선.</span><span class="en">wire with <code class="inl">checked</code>, not <code class="inl">value</code>.</span></li>
+        <li><strong>number</strong> — <span class="ko"><code class="inl">e.target.value</code>는 <em>항상 문자열</em>이라 폼엔 <code class="inl">"42"</code>가 저장됩니다. 진짜 숫자가 필요하면 <code class="inl">setValue</code>로 <code class="inl">e.target.valueAsNumber</code>를 직접 넣으세요.</span><span class="en"><code class="inl">e.target.value</code> is <em>always a string</em>, so the form stores <code class="inl">"42"</code>. For a real number, feed <code class="inl">e.target.valueAsNumber</code> via <code class="inl">setValue</code>.</span></li>
+        <li><strong>radio · select · textarea</strong> — <span class="ko"><code class="inl">name</code> + <code class="inl">value</code> + <code class="inl">onChange</code>로 동일하게 배선.</span><span class="en">wire the same way with <code class="inl">name</code> + <code class="inl">value</code> + <code class="inl">onChange</code>.</span></li>
+      </ul>
+      <figure class="code"><div class="code-frame">
+        <div class="code-bar"><span class="lights"><i></i><i></i><i></i></span><span class="fname mono">inputs.tsx</span><span class="lang">tsx</span></div>
+        <pre data-src="s-inputs"></pre>
+      </div></figure>
+    </section>
+
+    <section class="doc" id="programmatic">
+      <h2><span class="hn mono">§</span>setValue · setValues</h2>
+      <p class="lead"><span class="ko">DOM 이벤트가 아니라 코드에서 폼에 값을 씁니다. <strong>둘 다 <code class="inl">onChange</code>처럼 검증까지 돕니다.</strong></span><span class="en">Write to the form from code, not a DOM event. <strong>Both validate, just like <code class="inl">onChange</code>.</strong></span></p>
+      <figure class="code"><div class="code-frame">
+        <div class="code-bar"><span class="lights"><i></i><i></i><i></i></span><span class="fname mono">programmatic.ts</span><span class="lang">ts</span></div>
+        <pre data-src="s-setvalue"></pre>
+      </div></figure>
+      <div class="note warn"><span class="tag">gotcha</span><span class="ko"><code class="inl">setValues</code>는 값이 <code class="inl">undefined</code>인 키를 <strong>검증하지 않고 건너뜁니다.</strong> 필드를 비우려면 <code class="inl">''</code>/<code class="inl">false</code>를 넘기세요(<code class="inl">undefined</code> 말고).</span><span class="en"><code class="inl">setValues</code> <strong>skips</strong> keys whose value is <code class="inl">undefined</code> (left unvalidated). To clear a field pass <code class="inl">''</code>/<code class="inl">false</code>, not <code class="inl">undefined</code>.</span></div>
+    </section>
+
+    <section class="doc" id="api-useform">
+      <h2><span class="hn mono">API</span>useForm(options)</h2>
+      <p class="lead"><span class="ko">옵션. <code class="inl">FormProvider</code>도 (<code class="inl">children</code> 빼고) 같은 옵션을 받습니다.</span><span class="en">Options. <code class="inl">FormProvider</code> takes the same ones (minus <code class="inl">children</code>).</span></p>
+      <div class="api">
+        <div class="api-row"><div class="api-sig mono"><b>defaultValues</b>: <span class="ty">T</span> <span class="pill">required</span></div><div class="api-desc"><span class="ko">초기값 = 초기 baseline. 마운트 시 <code class="inl">structuredClone</code> 됨.</span><span class="en">Initial values = initial baseline. <code class="inl">structuredClone</code>d at mount.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>onSubmit</b>: <span class="ty">(data, setErrors, onReset) =&gt; Promise&lt;void&gt;</span> <span class="pill">required</span></div><div class="api-desc"><span class="ko">검증 통과 시 호출. 2·3번째 인자로 서버 에러/리셋 처리.</span><span class="en">Called when validation passes. 2nd/3rd args handle server errors / reset.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>validateMap</b>?: <span class="ty">TValidatorMap&lt;T&gt;</span></div><div class="api-desc"><span class="ko">필드별 검증기 배열.</span><span class="en">Per-field arrays of validators.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>excludeKey</b>?: <span class="ty">(keyof T)[]</span></div><div class="api-desc"><span class="ko">payload에서 제외할 키(검증은 유지).</span><span class="en">Keys to exclude from the payload (still validated).</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>submitOnlyWhenDirty</b>?: <span class="ty">boolean</span> <span class="df">= false</span></div><div class="api-desc"><span class="ko">변경 없으면 제출 스킵.</span><span class="en">Skip submit when unchanged.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>onlyDirtyFields</b>?: <span class="ty">boolean</span> <span class="df">= false</span></div><div class="api-desc"><span class="ko">바뀐 필드만 payload에(<code class="inl">data</code>는 <code class="inl">Partial</code>).</span><span class="en">Only changed fields in the payload (<code class="inl">data</code> is <code class="inl">Partial</code>).</span></div></div>
+      </div>
+    </section>
+
+    <section class="doc" id="api-formapi">
+      <h2><span class="hn mono">API</span>FormApi&lt;T&gt; <span class="ko" style="font-size:.5em;color:var(--muted)">— 반환값</span><span class="en" style="font-size:.5em;color:var(--muted)">— returned</span></h2>
+      <div class="api">
+        <div class="api-row"><div class="api-sig mono"><b>value</b>: <span class="ty">T</span></div><div class="api-desc"><span class="ko">현재 폼 데이터.</span><span class="en">Current form data.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>error</b>: <span class="ty">{ [K]?: TValidationResult }</span></div><div class="api-desc"><span class="ko">필드별 에러. <em>검증 전엔 키가 없어</em> <code class="inl">error.x?.hasError</code>로 접근.</span><span class="en">Per-field error. <em>Absent until validated</em> — access as <code class="inl">error.x?.hasError</code>.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>touched</b>: <span class="ty">{ [K]?: boolean }</span></div><div class="api-desc"><span class="ko"><code class="inl">onBlur</code>에서 true, 제출 시 전 필드 true.</span><span class="en">true on <code class="inl">onBlur</code>; all true on submit.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>isValidating</b>: <span class="ty">{ [K]?: boolean }</span></div><div class="api-desc"><span class="ko">필드별 async 검증 진행 여부.</span><span class="en">Whether a field's async validation is in progress.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>dirtyFields</b>: <span class="ty">{ [K]?: boolean }</span></div><div class="api-desc"><span class="ko">baseline과 다른 필드만 <code class="inl">true</code>로 존재.</span><span class="en">Only fields differing from baseline are present (and <code class="inl">true</code>).</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>isDirty</b>: <span class="ty">boolean</span></div><div class="api-desc"><span class="ko">baseline과 다르면 true (deep-equal).</span><span class="en">true if the form differs from baseline (deep-equal).</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>setValue</b>(<span class="ty">{name, value}</span>) · <b>setValues</b>(<span class="ty">partial</span>)</div><div class="api-desc"><span class="ko">코드에서 값 쓰기 — 검증 포함.</span><span class="en">Write from code — validates too.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>setErrors</b>(<span class="ty">{name, error, message}</span>)</div><div class="api-desc"><span class="ko">한 필드에 에러 수동 설정.</span><span class="en">Manually set an error on one field.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>onChange</b>(e) · <b>onBlur</b>(e)</div><div class="api-desc"><span class="ko">입력에 배선. <code class="inl">onChange</code>는 name/value(또는 checkbox의 checked)를 읽어 갱신+검증, <code class="inl">onBlur</code>는 touched 표시.</span><span class="en">Wire to inputs. <code class="inl">onChange</code> reads name/value (or a checkbox's checked) to update+validate; <code class="inl">onBlur</code> marks touched.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>onReset</b>()</div><div class="api-desc"><span class="ko">현재 baseline으로 복원 + error/touched/isValidating 클리어.</span><span class="en">Restore to the current baseline + clear error/touched/isValidating.</span></div></div>
+        <div class="api-row"><div class="api-sig mono"><b>handleSubmit</b>(e?) <span class="pill">hook only</span></div><div class="api-desc"><span class="ko">검증 → 통과 시 <code class="inl">onSubmit</code>. 이벤트 선택. <strong>render-prop엔 없고</strong> <code class="inl">useForm</code>/<code class="inl">useFormContext</code>에만 있습니다.</span><span class="en">Validate → <code class="inl">onSubmit</code> on pass. Event optional. <strong>Not on the render-prop</strong> — only <code class="inl">useForm</code>/<code class="inl">useFormContext</code>.</span></div></div>
+      </div>
+    </section>
+
+    <section class="doc" id="api-provider">
+      <h2><span class="hn mono">API</span>FormProvider props</h2>
+      <p><span class="ko"><code class="inl">useForm</code> 옵션 전부 + <code class="inl">children</code>. <code class="inl">children</code>은 <code class="inl">(props: FormRenderProps&lt;T&gt;) =&gt; JSX</code> 함수 <em>또는</em> <code class="inl">ReactNode</code>. 내부를 <code class="inl">&lt;form onSubmit noValidate&gt;</code>로 감싸고 Context Provider도 제공합니다.</span><span class="en">All <code class="inl">useForm</code> options + <code class="inl">children</code>. <code class="inl">children</code> is a <code class="inl">(props: FormRenderProps&lt;T&gt;) =&gt; JSX</code> function <em>or</em> a <code class="inl">ReactNode</code>. It wraps the inside in <code class="inl">&lt;form onSubmit noValidate&gt;</code> and provides the Context.</span></p>
+      <p><code class="inl">useFormContext&lt;T&gt;()</code> — <span class="ko"><code class="inl">FormApi&lt;T&gt;</code> 반환(<code class="inl">handleSubmit</code> 포함). Provider 밖이면 throw.</span><span class="en">returns <code class="inl">FormApi&lt;T&gt;</code> (incl. <code class="inl">handleSubmit</code>). Throws outside a Provider.</span></p>
+    </section>
+
+    <section class="doc" id="api-types">
+      <h2><span class="hn mono">API</span><span class="ko">타입</span><span class="en">Types</span></h2>
+      <figure class="code"><div class="code-frame">
+        <div class="code-bar"><span class="lights"><i></i><i></i><i></i></span><span class="fname mono">form.types.ts</span><span class="lang">ts</span></div>
+        <pre data-src="s-types"></pre>
+      </div></figure>
+    </section>
+
+    <section class="doc" id="gotchas">
+      <h2><span class="hn mono">!</span><span class="ko">함정 정리</span><span class="en">Gotchas at a glance</span></h2>
+      <ul>
+        <li><span class="ko"><strong>FormProvider 제출은 <code class="inl">onSubmit</code> prop으로.</strong> <code class="inl">handleSubmit</code>은 내부 배관이라 render-prop엔 없음(안 써도 됨). 프로그램적 제출이 필요할 때만 useForm/useFormContext.</span><span class="en"><strong>FormProvider submit goes in the <code class="inl">onSubmit</code> prop.</strong> <code class="inl">handleSubmit</code> is internal plumbing, absent from the render-prop (you don't need it). Only for programmatic submit: useForm/useFormContext.</span></li>
+        <li><span class="ko"><strong><code class="inl">error</code>/<code class="inl">touched</code>는 검증 전 <code class="inl">undefined</code>.</strong> 항상 <code class="inl">?.</code>로 접근.</span><span class="en"><strong><code class="inl">error</code>/<code class="inl">touched</code> are <code class="inl">undefined</code> until validated.</strong> Always use <code class="inl">?.</code>.</span></li>
+        <li><span class="ko"><strong>교차 필드는 편집한 필드만 재검증.</strong> 의존 필드는 <code class="inl">setValue</code>로 유발.</span><span class="en"><strong>Cross-field only re-validates the edited field.</strong> Trigger dependents with <code class="inl">setValue</code>.</span></li>
+        <li><span class="ko"><strong><code class="inl">number</code>는 문자열을 준다.</strong> 진짜 숫자는 <code class="inl">valueAsNumber</code> + <code class="inl">setValue</code>.</span><span class="en"><strong><code class="inl">number</code> gives a string.</strong> For a real number use <code class="inl">valueAsNumber</code> + <code class="inl">setValue</code>.</span></li>
+        <li><span class="ko"><strong>throw한 <code class="inl">onSubmit</code>은 삼켜지고 재-baseline 안 됨.</strong> 실패 UI는 onSubmit 안에서 try/catch.</span><span class="en"><strong>A thrown <code class="inl">onSubmit</code> is swallowed and doesn't re-baseline.</strong> Handle failure inside onSubmit.</span></li>
+        <li><span class="ko"><strong><code class="inl">defaultValues</code>는 <code class="inl">structuredClone</code> 대상.</strong> 함수/클래스 인스턴스 불가.</span><span class="en"><strong><code class="inl">defaultValues</code> is <code class="inl">structuredClone</code>d.</strong> No functions or class instances.</span></li>
+        <li><span class="ko"><strong><code class="inl">setValues</code>는 <code class="inl">undefined</code> 키를 건너뛴다.</strong> 비우려면 <code class="inl">''</code>/<code class="inl">false</code>.</span><span class="en"><strong><code class="inl">setValues</code> skips <code class="inl">undefined</code> keys.</strong> Clear with <code class="inl">''</code>/<code class="inl">false</code>.</span></li>
+      </ul>
+    </section>
+
+    <footer>
+      <div class="links">
+        <a href="#demo"><span class="ko">라이브 데모</span><span class="en">Live demo</span></a>
+        <a href="https://github.com/Joeunji0119/react-state-form-provider" target="_blank" rel="noopener"><span class="ko">소스</span><span class="en">Source</span> ↗</a>
+        <a href="https://www.npmjs.com/package/react-state-form-provider" target="_blank" rel="noopener">npm ↗</a>
+      </div>
+      <span class="ko">react-state-form-provider v0.1.0 · MIT</span>
+      <span class="en">react-state-form-provider v0.1.0 · MIT</span>
+    </footer>
+
+    </main>
+  </div>
+</div>
+</div>
+
+<script type="text/plain" id="s-install">
+npm i react-state-form-provider
+</script>
+
+<script type="text/plain" id="s-gate">
+// error = 틀렸는지 / is it invalid · touched = 지금 보여줘도 되는지 / ok to show yet
+{touched.email && error.email?.hasError && (
+  <small className="err">{error.email.message}</small>
+)}
+</script>
+
+<script type="text/plain" id="s-provider">
+import { FormProvider, regex, type TValidatorMap } from 'react-state-form-provider'
+
+type LoginForm = { email: string; password: string; remember: boolean }
+
+const validateMap: TValidatorMap<LoginForm> = {
+  email: [regex(/^[\w.-]+@[\w.-]+\.\w+$/, 'Invalid email')],
+}
+
+<FormProvider<LoginForm>
+  defaultValues={{ email: '', password: '', remember: false }}
+  validateMap={validateMap}
+  onSubmit={async (data) => { await api.login(data) }}
+>
+  {({ value, onChange, onBlur, error, touched }) => (
+    // FormProvider가 <form>을 감싸므로 submit 버튼만 두면 된다 / it wraps <form>, just add a submit button
+    <>
+      <input name="email" value={value.email} onChange={onChange} onBlur={onBlur} />
+      {touched.email && error.email?.hasError && <p>{error.email.message}</p>}
+
+      <input name="password" type="password" value={value.password} onChange={onChange} onBlur={onBlur} />
+
+      <label>
+        <input name="remember" type="checkbox" checked={value.remember} onChange={onChange} />
+        remember me
+      </label>
+
+      <button type="submit">Sign in</button>
+    </>
+  )}
+</FormProvider>
+</script>
+
+<script type="text/plain" id="s-useform">
+import { useForm, regex } from 'react-state-form-provider'
+
+const LoginPage = () => {
+  const { value, onChange, onBlur, handleSubmit, error, touched, onReset } =
+    useForm<LoginForm>({
+      defaultValues: { email: '', password: '' },
+      validateMap: { email: [regex(/^[\w.-]+@[\w.-]+\.\w+$/, 'Invalid email')] },
+      onSubmit: async (data) => { await api.login(data) },
+    })
+
+  // 내 <form>을 직접 소유 → handleSubmit을 onSubmit에 건다 / own the <form>, wire handleSubmit
+  return (
+    <form onSubmit={handleSubmit} noValidate>
+      <input name="email" value={value.email} onChange={onChange} onBlur={onBlur} />
+      {touched.email && error.email?.hasError && <p>{error.email.message}</p>}
+      <button type="submit">Submit</button>
+      <button type="button" onClick={onReset}>Reset</button>
+    </form>
+  )
+}
+</script>
+
+<script type="text/plain" id="s-noform">
+const { value, onChange, handleSubmit } = useForm<{ query: string }>({
+  defaultValues: { query: '' },
+  validateMap: { query: [validator((v) => v.trim().length > 0, 'Enter a term')] },
+  onSubmit: async (data) => { await runSearch(data.query) },
+})
+
+// <form> 없음 — 버튼 onClick에 직접, 또는 이벤트 없이 호출 / no <form>: onClick, or call with no event
+return (
+  <div>
+    <input name="query" value={value.query} onChange={onChange} />
+    <button type="button" onClick={handleSubmit}>Search</button>
+    <button type="button" onClick={() => handleSubmit()}>Search now</button>
+  </div>
+)
+</script>
+
+<script type="text/plain" id="s-context">
+<FormProvider<LoginForm> defaultValues={{ email: '', password: '' }} onSubmit={handle}>
+  <DeepChild />
+</FormProvider>
+
+const DeepChild = () => {
+  // Context에는 전체 api가 실려 handleSubmit도 있다 / the Context carries the full api, incl. handleSubmit
+  const { value, onChange, onBlur } = useFormContext<LoginForm>()
+  return <input name="email" value={value.email} onChange={onChange} onBlur={onBlur} />
+}
+</script>
+
+<script type="text/plain" id="s-validatemap">
+import { regex, validator, type TValidatorMap } from 'react-state-form-provider'
+
+type SignUp = { email: string; password: string; passwordConfirm: string; agree: boolean }
+
+// 패턴 사전 — 이 프로젝트의 규칙 / your project's regex dictionary
+const patterns = {
+  email: /^[\w.-]+@[\w.-]+\.\w+$/,
+  password: /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*()_+=?~-])[\w!@#$%^&*()_+=?~-]{8,16}$/,
+}
+// 카피는 한곳에 / copy in one place
+const messages = {
+  email: 'Invalid email',
+  password: '8-16 chars with a letter, number, symbol',
+  maxLength: '16 chars or fewer',
+  passwordConfirm: 'Passwords do not match',
+  agree: 'You must agree',
+}
+
+const validateMap: TValidatorMap<SignUp> = {
+  email: [regex(patterns.email, messages.email)],
+  // 배열에 여러 개 — 정규식 + 함수 / several per field
+  password: [
+    regex(patterns.password, messages.password),
+    validator((v: string) => v.length <= 16, messages.maxLength),
+  ],
+  // 다른 필드 참조 / references another field
+  passwordConfirm: [validator((v, all: SignUp) => v === all.password, messages.passwordConfirm)],
+  // 체크박스 / boolean
+  agree: [validator((v: boolean) => v === true, messages.agree)],
+}
+</script>
+
+<script type="text/plain" id="s-templ">
+import { validator, formErrorTempl, type TValidatorMap } from 'react-state-form-provider'
+
+const validateMap: TValidatorMap<{ name: string }> = {
+  name: [
+    // 우선순위 = 배열 순서: 빈 값이 먼저 걸린다 / priority = order: empty caught first
+    validator((v) => v.trim().length > 0, 'Required'),
+    // 메시지가 값에 의존 → formErrorTempl 직접 / message depends on value
+    (v) => (v.length > 100 ? formErrorTempl(true, `${v.length} chars — keep it under 100`) : null),
+  ],
+}
+</script>
+
+<script type="text/plain" id="s-cross">
+// password를 고치면 passwordConfirm을 setValue로 다시 밀어 live 재검증 / re-validate the dependent field
+<input
+  name="password"
+  type="password"
+  value={value.password}
+  onChange={(e) => {
+    onChange(e)
+    setValue({ name: 'passwordConfirm', value: value.passwordConfirm })
+  }}
+  onBlur={onBlur}
+/>
+</script>
+
+<script type="text/plain" id="s-async">
+// 서버 중복 확인. regex가 먼저(sync) 통과해야 이 호출로 넘어온다 / async runs only after sync passes
+const validateMap: TValidatorMap<{ email: string }> = {
+  email: [
+    regex(emailPattern, 'Invalid email'),
+    async (value) => {
+      const res = await fetch(`/check-email?value=${encodeURIComponent(value)}`)
+      const { ok } = await res.json()
+      return ok ? null : formErrorTempl(true, 'Email already registered')
+    },
+  ],
+}
+
+// 표시: isValidating로 스피너 / show a spinner via isValidating
+{isValidating.email ? <small>checking…</small>
+  : touched.email && error.email?.hasError && <small>{error.email.message}</small>}
+</script>
+
+<script type="text/plain" id="s-debounce">
+// 프로미스를 반환하는 디바운스 — 모듈 스코프에 둘 것(타이머 유지) / keep at module scope
+function debounceAsync<A extends unknown[], R>(fn: (...a: A) => Promise<R>, ms: number) {
+  let t: ReturnType<typeof setTimeout> | undefined
+  return (...args: A) =>
+    new Promise<R>((resolve, reject) => {
+      clearTimeout(t)
+      t = setTimeout(() => fn(...args).then(resolve, reject), ms)
+    })
+}
+
+const checkEmail = debounceAsync(async (value: string) => {
+  const res = await fetch(`/check-email?value=${encodeURIComponent(value)}`)
+  return (await res.json()).ok ? null : formErrorTempl(true, 'Email already registered')
+}, 300)
+
+// regex가 먼저(즉시), 통과할 때만 서버 호출 / regex first, server only when it passes
+const validateMap = { email: [regex(emailPattern, 'Invalid email'), checkEmail] }
+</script>
+
+<script type="text/plain" id="s-server">
+onSubmit={async (data, setErrors, onReset) => {
+  const res = await fetch('/signup', { method: 'POST', body: JSON.stringify(data) })
+
+  if (res.status === 409) {
+    // 서버 에러를 특정 필드에 — 검증기가 만드는 것과 같은 모양 / same shape a validator produces
+    setErrors({ name: 'email', error: true, message: 'That email is already registered' })
+    return // 여기서 멈춤 — reset 안 함 / stop; don't reset
+  }
+
+  onReset() // 성공 시 폼 클리어 / clear the form on success
+}}
+</script>
+
+<script type="text/plain" id="s-payload">
+type SignUp = { email: string; password: string; passwordConfirm: string }
+
+const { handleSubmit } = useForm<SignUp, 'passwordConfirm'>({
+  defaultValues: { email: '', password: '', passwordConfirm: '' },
+  excludeKey: ['passwordConfirm'], // 검증은 유지, payload·타입에서 제외 / validated, not sent
+  validateMap,
+  onSubmit: async (data) => {
+    // data: { email, password } — passwordConfirm 없음(타입 레벨에서도) / gone, at the type level too
+    await api.signup(data)
+  },
+})
+
+// onlyDirtyFields: true 면 바뀐 필드만, data는 Partial / only changed fields, data is Partial
+const account = useForm({
+  defaultValues: initial,
+  onlyDirtyFields: true,
+  onSubmit: async (data) => { await fetch('/account', { method: 'PATCH', body: JSON.stringify(data) }) },
+})
+</script>
+
+<script type="text/plain" id="s-asyncinit">
+const ProfileForm = ({ userId }: { userId: string }) => {
+  const { data } = useQuery(['profile', userId], fetchProfile) // 나중에 도착 / arrives later
+
+  const { value, onChange, isDirty, handleSubmit } = useForm<Profile>({
+    defaultValues: data ?? { name: '', bio: '' }, // 처음엔 빈 값, 도착하면 재초기화 / empty first
+    onSubmit: async (d) => { await saveProfile(d) },
+  })
+  // data가 오면 폼이 그 값으로 재초기화되고 isDirty는 편집 전까지 false / re-inits, stays clean
+}
+</script>
+
+<script type="text/plain" id="s-inputs">
+// number: 값은 문자열 "42" 로 저장됨 / stored as the string "42"
+<input type="number" name="age" value={value.age} onChange={onChange} />
+
+// 진짜 숫자로 강제하려면 setValue + valueAsNumber / coerce to a real number
+<input
+  type="number"
+  name="age"
+  value={value.age}
+  onChange={(e) => setValue({ name: 'age', value: e.target.valueAsNumber })}
+/>
+
+// select / textarea — 특별할 것 없음 / nothing special
+<select name="country" value={value.country} onChange={onChange}>
+  <option value="kr">Korea</option>
+  <option value="us">United States</option>
+</select>
+<textarea name="bio" value={value.bio} onChange={onChange} />
+</script>
+
+<script type="text/plain" id="s-setvalue">
+const { setValue, setValues } = useForm<Address>({
+  defaultValues: { zip: '', city: '', street: '' },
+  onSubmit: handle,
+})
+
+// 한 필드 / one field
+setValue({ name: 'zip', value: '04524' })
+
+// 여러 필드 — 조회 결과로 자동 채우기 / several at once, autofill from a lookup
+const onZipLookup = async (zip: string) => {
+  const { city, street } = await lookupZip(zip)
+  setValues({ city, street }) // undefined 인 키는 검증에서 제외 / undefined keys are skipped
+}
+</script>
+
+<script type="text/plain" id="s-types">
+type TValidationResult = { hasError: boolean; message: string }
+
+type Validator<V, A> = (value: V, allValues: A) =>
+  TValidationResult | null | Promise<TValidationResult | null>
+
+type TValidatorMap<T> = { [K in keyof T]?: Validator<T[K], T>[] }
+
+type FormRenderProps<T> = {
+  value: T
+  error: { [K in keyof T]?: TValidationResult }
+  touched: { [K in keyof T]?: boolean }
+  isValidating: { [K in keyof T]?: boolean }
+  dirtyFields: { [K in keyof T]?: boolean }
+  isDirty: boolean
+  setValue: (p: { name: keyof T; value: T[keyof T] }) => void
+  setValues: (values: Partial<Record<keyof T, T[keyof T]>>) => void
+  setErrors: (p: { name: keyof T; error: boolean; message?: string }) => void
+  onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+  onBlur: (e: React.FocusEvent) => void
+  onReset: () => void
+}
+
+// render-prop은 FormRenderProps, 훅/컨텍스트는 여기에 handleSubmit이 더해진 FormApi
+// render-prop gets FormRenderProps; hook/context get FormApi (adds handleSubmit)
+type FormApi<T> = FormRenderProps<T> & {
+  handleSubmit: (e?: React.FormEvent | React.MouseEvent) => Promise<void>
+}
+</script>
+
+<script>
+  (function () {
+    var RE = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(`(?:[^`\\]|\\.)*`|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(\b(?:const|let|var|function|return|import|from|export|default|async|await|if|else|for|while|type|interface|extends|implements|new|typeof|instanceof|of|in|as|void|true|false|null|undefined|this)\b)|(\b\d[\d_.]*\b)|(\b[A-Z][A-Za-z0-9_]*\b)/g;
+    function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function hl(code) {
+      return esc(code).replace(RE, function (m, c, s, k, n, t) {
+        if (c) return '<span class="c">' + c + '</span>';
+        if (s) return '<span class="s">' + s + '</span>';
+        if (k) return '<span class="k">' + k + '</span>';
+        if (n) return '<span class="n">' + n + '</span>';
+        if (t) return '<span class="t">' + t + '</span>';
+        return m;
+      });
+    }
+    document.querySelectorAll('pre[data-src]').forEach(function (pre) {
+      var src = document.getElementById(pre.getAttribute('data-src'));
+      if (!src) return;
+      pre.innerHTML = hl(src.textContent.replace(/^\n+/, '').replace(/\s+$/, ''));
+    });
+
+    var site = document.querySelector('.site');
+    var btns = Array.prototype.slice.call(document.querySelectorAll('[data-setlang]'));
+    function setLang(lang) {
+      site.setAttribute('data-lang', lang);
+      btns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-setlang') === lang); });
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-setlang')); }); });
+
+    var links = Array.prototype.slice.call(document.querySelectorAll('.navgroup a'));
+    var map = {};
+    links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+    var sections = Array.prototype.slice.call(document.querySelectorAll('section.doc'));
+
+    function setActive(id) {
+      links.forEach(function (l) { l.classList.toggle('active', map[id] === l); });
+    }
+
+    // 뷰포트 상단 110px '읽는 기준선'에 걸치는 섹션 = 지금 보고 있는 섹션. 딱 하나뿐이라 off-by-one 없음.
+    function pick() {
+      var line = 110;
+      for (var i = 0; i < sections.length; i++) {
+        var r = sections[i].getBoundingClientRect();
+        if (r.top <= line && r.bottom > line) { setActive(sections[i].id); return; }
+      }
+    }
+
+    // 클릭 → 즉시 그 항목 활성 + 스크롤 애니메이션 동안(700ms) 잠금해 안 튀게
+    var locked = false, lockT;
+    links.forEach(function (a) {
+      a.addEventListener('click', function () {
+        setActive(a.getAttribute('href').slice(1));
+        locked = true; clearTimeout(lockT);
+        lockT = setTimeout(function () { locked = false; pick(); }, 700);
+      });
+    });
+
+    var ticking = false;
+    function onScroll() {
+      if (locked || ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () { ticking = false; pick(); });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    pick();
+  })();
+</script>
+<script type="module" src="/main.tsx"></script>
+</body>
 </html>
